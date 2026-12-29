@@ -4,6 +4,8 @@ import { deleteProduct, listProducts } from '../src/db/products';
 import type { Db } from '../src/db/types';
 import { saveProduct } from '../src/features/products/service';
 
+jest.mock('../src/lib/photoFiles', () => ({ removeFiles: jest.fn() }));
+
 const { DatabaseSync } = require('node:sqlite');
 
 function memoryDb(): Db {

@@ -4,8 +4,10 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, Text } from 'react-native';
 import { Button, Field, useColors } from '../components/ui';
+import { PhotoPicker } from '../components/PhotoPicker';
+import type { Photo } from '../features/products/photos';
 import type { ProductForm } from '../features/products/rules';
-import { loadForm, saveProduct } from '../features/products/service';
+import { loadForm, loadPhotos, saveProduct } from '../features/products/service';
 import { FieldErrors, ValidationError } from '../lib/errors';
 
 const empty: ProductForm = { name: '', brand: '', shop: '', price: '', purchaseDate: '', warrantyMonths: '', notes: '' };
@@ -22,11 +24,12 @@ export default function ProductScreen() {
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState('');
   const saving = useRef(false);
+  const [photos, setPhotos] = useState<Photo[]>([]);
 
   useEffect(() => {
     if (id === undefined) return;
-    loadForm(db, id).then(
-      (f) => { if (f) { setForm(f); setState('ready'); } else setState('missing'); },
+    Promise.all([loadForm(db, id), loadPhotos(db, id)]).then(
+      ([f, saved]) => { if (f) { setForm(f); setPhotos(saved); setState('ready'); } else setState('missing'); },
       () => setState('missing'));
   }, [db, id]);
 
@@ -47,7 +50,7 @@ export default function ProductScreen() {
     setErrors({});
     setMessage('');
     try {
-      await saveProduct(db, form, new Date(), id);
+      await saveProduct(db, form, new Date(), id, photos);
       setState('saved');
     } catch (e) {
       if (e instanceof ValidationError) setErrors(e.fields);
@@ -77,6 +80,7 @@ export default function ProductScreen() {
         <Field label="Purchase date" placeholder="YYYY-MM-DD" error={errors.purchaseDate} {...bind('purchaseDate')} />
         <Field label="Warranty (months)" keyboardType="number-pad" error={errors.warrantyMonths} {...bind('warrantyMonths')} />
         <Field label="Notes" multiline {...bind('notes')} />
+        <PhotoPicker photos={photos} onChange={(p) => { setPhotos(p); setDirty(true); }} />
         {message ? <Text style={{ color: c.error }}>{message}</Text> : null}
         <Button title={state === 'saving' ? 'Saving…' : 'Save product'} onPress={save} disabled={state !== 'ready'} />
       </ScrollView>

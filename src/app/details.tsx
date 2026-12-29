@@ -2,9 +2,11 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { PhotoStrip } from '../components/PhotoStrip';
+import type { Photo } from '../features/products/photos';
 import { Button, statusLabel, useColors } from '../components/ui';
 import { homeList } from '../features/products/home';
-import { loadDetails, removeProduct } from '../features/products/service';
+import { loadDetails, loadPhotos, removeProduct } from '../features/products/service';
 import { formatCents } from '../lib/money';
 
 export default function Details() {
@@ -15,10 +17,11 @@ export default function Details() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const deleting = useRef(false);
+  const [photos, setPhotos] = useState<Photo[]>([]);
 
   useFocusEffect(useCallback(() => {
-    loadDetails(db, id).then(
-      (p) => { setProduct(p); setError(''); },
+    Promise.all([loadDetails(db, id), loadPhotos(db, id)]).then(
+      ([p, saved]) => { setProduct(p); setPhotos(saved); setError(''); },
       () => setError('Could not load the product. Go back and try again.'));
   }, [db, id]));
 
@@ -75,6 +78,7 @@ export default function Details() {
           <Text style={{ color: c.text, fontSize: 17 }}>{value}</Text>
         </View>
       ))}
+      <PhotoStrip photos={photos} />
       {error ? <Text style={{ color: c.error }}>{error}</Text> : null}
       <Button title="Edit" disabled={busy} onPress={() => router.push({ pathname: '/product', params: { id: String(id) } })} />
       <Button title="Delete" disabled={busy} onPress={confirmDelete} />

@@ -13,7 +13,7 @@ jest.mock('expo-sqlite', () => {
   const db = {};
   return { useSQLiteContext: () => db };
 });
-jest.mock('../src/features/products/service', () => ({ loadDetails: jest.fn(), removeProduct: jest.fn(async () => {}) }));
+jest.mock('../src/features/products/service', () => ({ loadPhotos: jest.fn(async () => []), loadDetails: jest.fn(), removeProduct: jest.fn(async () => {}) }));
 
 const product = {
   id: 1, name: 'Fan', brand: '', shop: 'Singer', price_cents: 125050, purchase_date: '2027-01-01',

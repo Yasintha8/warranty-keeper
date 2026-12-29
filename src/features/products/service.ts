@@ -3,9 +3,12 @@ import type { Db } from '../../db/types';
 import { expiryDate } from '../../lib/dates';
 import { ValidationError } from '../../lib/errors';
 import { toCents } from '../../lib/money';
+import { listPhotoNames } from '../../db/photos';
+import { removeFiles } from '../../lib/photoFiles';
+import { loadPhotos, Photo, writeWithPhotos } from './photos';
 import { ProductForm, validate } from './rules';
 
-export async function saveProduct(db: Db, form: ProductForm, today: Date, id?: number) {
+export async function saveProduct(db: Db, form: ProductForm, today: Date, id?: number, photos: Photo[] = []) {
   const errors = validate(form, today);
   if (Object.keys(errors).length) throw new ValidationError(errors);
   const months = Number(form.warrantyMonths);
@@ -15,9 +18,12 @@ export async function saveProduct(db: Db, form: ProductForm, today: Date, id?: n
     purchase_date: form.purchaseDate, warranty_months: months,
     expiry_date: expiryDate(form.purchaseDate, months),
   };
-  if (id === undefined) return insertProduct(db, data, today.toISOString());
-  await updateProduct(db, id, data, today.toISOString());
-  return id;
+  const now = today.toISOString();
+  return writeWithPhotos(db, photos, now, async () => {
+    if (id === undefined) return insertProduct(db, data, now);
+    await updateProduct(db, id, data, now);
+    return id;
+  });
 }
 
 export { migrate as initDatabase } from '../../db/migrations';
@@ -34,4 +40,9 @@ export async function loadForm(db: Db, id: number): Promise<ProductForm | null> 
 }
 
 export const loadDetails = getProduct;
-export const removeProduct = async (db: Db, id: number) => { await deleteProduct(db, id); };
+export async function removeProduct(db: Db, id: number) {
+  const names = await listPhotoNames(db, id);
+  await deleteProduct(db, id);
+  removeFiles(names);
+}
+export { loadPhotos };

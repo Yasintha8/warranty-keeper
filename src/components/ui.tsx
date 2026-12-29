@@ -1,9 +1,12 @@
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, useColorScheme, View } from 'react-native';
 
+export const statusLabel = { active: 'Active', endingSoon: 'Ending Soon', expired: 'Expired' } as const;
+
 export function useColors() {
   const dark = useColorScheme() === 'dark';
   return {
     main: '#0F766E', error: dark ? '#F2887F' : '#B3261E',
+    active: dark ? '#4FD1C5' : '#0F766E', endingSoon: dark ? '#F6A85B' : '#B45309', expired: dark ? '#F2887F' : '#B3261E',
     text: dark ? '#F2F2F2' : '#1A1A1A', border: dark ? '#666' : '#999',
   };
 }

@@ -47,7 +47,7 @@ export default function Home() {
       <FlatList data={shown} keyExtractor={(p) => String(p.id)} keyboardShouldPersistTaps="handled"
         ListEmptyComponent={<Text style={{ color: c.text }}>{emptyText}</Text>}
         renderItem={({ item }) => (
-          <ProductCard item={item} onPress={() => router.push({ pathname: '/product', params: { id: String(item.id) } })} />
+          <ProductCard item={item} onPress={() => router.push({ pathname: '/details', params: { id: String(item.id) } })} />
         )} />
       <Button title="Add product" onPress={() => router.push('/product')} />
     </View>

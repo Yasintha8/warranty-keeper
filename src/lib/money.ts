@@ -5,3 +5,5 @@ export function toCents(text: string): number | null {
   const cents = Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
   return Number.isSafeInteger(cents) ? cents : null;
 }
+
+export const formatCents = (cents: number) => (cents / 100).toFixed(2);

@@ -1,4 +1,4 @@
-import { getProduct, insertProduct, listProducts, updateProduct } from '../../db/products';
+import { deleteProduct, getProduct, insertProduct, listProducts, updateProduct } from '../../db/products';
 import type { Db } from '../../db/types';
 import { expiryDate } from '../../lib/dates';
 import { ValidationError } from '../../lib/errors';
@@ -32,3 +32,6 @@ export async function loadForm(db: Db, id: number): Promise<ProductForm | null> 
     purchaseDate: p.purchase_date, warrantyMonths: String(p.warranty_months),
   };
 }
+
+export const loadDetails = getProduct;
+export const removeProduct = async (db: Db, id: number) => { await deleteProduct(db, id); };

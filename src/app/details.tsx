@@ -7,6 +7,7 @@ import type { Photo } from '../features/products/photos';
 import { Button, statusLabel, useColors } from '../components/ui';
 import { homeList } from '../features/products/home';
 import { loadDetails, loadPhotos, removeProduct } from '../features/products/service';
+import { refreshReminders } from '../features/reminders/sync';
 import { formatCents } from '../lib/money';
 
 export default function Details() {
@@ -31,6 +32,7 @@ export default function Details() {
     setBusy(true);
     try {
       await removeProduct(db, id);
+      await refreshReminders(db);
       router.back();
     } catch (e) {
       console.error(e);

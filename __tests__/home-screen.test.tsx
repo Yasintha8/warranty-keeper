@@ -6,6 +6,7 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
 }));
+jest.mock('../src/features/reminders/sync', () => ({ askAndRefresh: jest.fn(), refreshReminders: jest.fn(), sendTestReminder: jest.fn() }));
 jest.mock('expo-sqlite', () => {
   const db = {};
   return { useSQLiteContext: () => db };

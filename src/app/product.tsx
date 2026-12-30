@@ -8,6 +8,7 @@ import { PhotoPicker } from '../components/PhotoPicker';
 import type { Photo } from '../features/products/photos';
 import type { ProductForm } from '../features/products/rules';
 import { loadForm, loadPhotos, saveProduct } from '../features/products/service';
+import { askAndRefresh } from '../features/reminders/sync';
 import { FieldErrors, ValidationError } from '../lib/errors';
 
 const empty: ProductForm = { name: '', brand: '', shop: '', price: '', purchaseDate: '', warrantyMonths: '', notes: '' };
@@ -51,6 +52,7 @@ export default function ProductScreen() {
     setMessage('');
     try {
       await saveProduct(db, form, new Date(), id, photos);
+      await askAndRefresh(db);
       setState('saved');
     } catch (e) {
       if (e instanceof ValidationError) setErrors(e.fields);

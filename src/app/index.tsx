@@ -6,6 +6,7 @@ import { ProductCard } from '../components/ProductCard';
 import { Button, Field, statusLabel, useColors } from '../components/ui';
 import { countByStatus, homeList } from '../features/products/home';
 import type { Status } from '../features/products/rules';
+import { sendTestReminder } from '../features/reminders/sync';
 import { loadProducts } from '../features/products/service';
 
 export default function Home() {
@@ -50,6 +51,7 @@ export default function Home() {
           <ProductCard item={item} onPress={() => router.push({ pathname: '/details', params: { id: String(item.id) } })} />
         )} />
       <Button title="Add product" onPress={() => router.push('/product')} />
+      {__DEV__ ? <Button title="Test reminder (10s)" onPress={() => sendTestReminder(db).catch(console.warn)} /> : null}
     </View>
   );
 }

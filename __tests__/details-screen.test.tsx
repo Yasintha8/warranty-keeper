@@ -9,6 +9,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: '1' }),
   useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
 }));
+jest.mock('../src/features/reminders/sync', () => ({ askAndRefresh: jest.fn(), refreshReminders: jest.fn(), sendTestReminder: jest.fn() }));
 jest.mock('expo-sqlite', () => {
   const db = {};
   return { useSQLiteContext: () => db };

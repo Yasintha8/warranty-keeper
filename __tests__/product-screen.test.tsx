@@ -8,6 +8,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({}), useNavigation: () => ({ dispatch: jest.fn() }),
 }));
 jest.mock('expo-router/react-navigation', () => ({ usePreventRemove: jest.fn() }));
+jest.mock('../src/features/reminders/sync', () => ({ askAndRefresh: jest.fn(), refreshReminders: jest.fn(), sendTestReminder: jest.fn() }));
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => ({}) }));
 jest.mock('../src/features/products/service', () => ({ saveProduct: jest.fn(), loadForm: jest.fn() }));
 

@@ -51,6 +51,7 @@ export default function Home() {
           <ProductCard item={item} onPress={() => router.push({ pathname: '/details', params: { id: String(item.id) } })} />
         )} />
       <Button title="Add product" onPress={() => router.push('/product')} />
+      <Button title="Settings" onPress={() => router.push('/settings')} />
       {__DEV__ ? <Button title="Test reminder (10s)" onPress={() => sendTestReminder(db).catch(console.warn)} /> : null}
     </View>
   );

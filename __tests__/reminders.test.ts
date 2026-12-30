@@ -2,6 +2,7 @@ import { listProducts } from '../src/db/products';
 import { askAndRefresh, refreshReminders } from '../src/features/reminders/sync';
 import { cancelAll, hasPermission, requestPermission, schedule } from '../src/lib/notifications';
 
+jest.mock('../src/db/settings', () => ({ getSetting: jest.fn() }));
 jest.mock('../src/db/products', () => ({ listProducts: jest.fn() }));
 jest.mock('../src/lib/notifications', () => ({
   cancelAll: jest.fn(), hasPermission: jest.fn(), requestPermission: jest.fn(), schedule: jest.fn(),

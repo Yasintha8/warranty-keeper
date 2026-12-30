@@ -1,4 +1,5 @@
 import { listProducts } from '../../db/products';
+import { getSetting } from '../../db/settings';
 import type { Db } from '../../db/types';
 import { cancelAll, hasPermission, requestPermission, schedule } from '../../lib/notifications';
 import { planReminders } from './plan';
@@ -9,7 +10,7 @@ let queue = Promise.resolve();
 export function refreshReminders(db: Db, now = () => new Date()) {
   queue = queue.then(async () => {
     await cancelAll();
-    if (!(await hasPermission())) return;
+    if ((await getSetting(db, 'reminders')) === 'off' || !(await hasPermission())) return;
     const products = await listProducts(db);
     for (const r of planReminders(products, now())) {
       const p = products.find((x) => x.id === r.productId)!;
@@ -21,7 +22,7 @@ export function refreshReminders(db: Db, now = () => new Date()) {
 
 /** Call after saving: this is when the user needs reminders, so ask now. */
 export async function askAndRefresh(db: Db) {
-  try { await requestPermission(); } catch (e) { console.warn(e); }
+  try { if ((await getSetting(db, 'reminders')) !== 'off') await requestPermission(); } catch (e) { console.warn(e); }
   await refreshReminders(db);
 }
 

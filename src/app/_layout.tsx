@@ -1,6 +1,7 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
-import { Text, useColorScheme, View } from 'react-native';
+import { Pressable, Text, useColorScheme, View } from 'react-native';
 import { ReminderListener } from '../components/ReminderListener';
 import { Button, useColors } from '../components/ui';
 import { initDatabase } from '../features/products/service';
@@ -18,11 +19,22 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
 
 export default function RootLayout() {
   const dark = useColorScheme() === 'dark';
+  const c = useColors();
+  const base = dark ? DarkTheme : DefaultTheme;
+  const theme = { ...base, colors: { ...base.colors, primary: c.active, background: c.bg, card: c.card, text: c.text, border: c.border } };
   return (
-    <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={theme}>
       <SQLiteProvider databaseName="warranty.db" onInit={initDatabase}>
         <Stack>
-          <Stack.Screen name="index" options={{ title: 'Warranty Keeper' }} />
+          <Stack.Screen name="index" options={{
+            title: 'Warranty Keeper',
+            headerRight: () => (
+              <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')}
+                style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="settings-outline" size={24} color={c.text} />
+              </Pressable>
+            ),
+          }} />
         </Stack>
         <ReminderListener />
       </SQLiteProvider>

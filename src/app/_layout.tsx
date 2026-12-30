@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
 import { Pressable, Text, useColorScheme, View } from 'react-native';
 import { ReminderListener } from '../components/ReminderListener';
 import { Button, useColors } from '../components/ui';
@@ -25,19 +26,20 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
       <SQLiteProvider databaseName="warranty.db" onInit={initDatabase}>
-        <Stack>
+        <Stack screenOptions={{ headerStyle: { backgroundColor: c.hero }, headerTintColor: c.onHero, headerShadowVisible: false }}>
           <Stack.Screen name="index" options={{
             title: 'Warranty Keeper',
             headerRight: () => (
               <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')}
                 style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="settings-outline" size={24} color={c.text} />
+                <Ionicons name="settings-outline" size={24} color={c.gold} />
               </Pressable>
             ),
           }} />
         </Stack>
         <ReminderListener />
       </SQLiteProvider>
+      <StatusBar style="light" />
     </ThemeProvider>
   );
 }

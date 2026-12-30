@@ -2,14 +2,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { ProductCard } from '../components/ProductCard';
 import { radius, space } from '../components/theme';
-import { Field, statusLabel, useColors } from '../components/ui';
+import { statusLabel, useColors } from '../components/ui';
 import { countByStatus, homeList } from '../features/products/home';
 import type { Status } from '../features/products/rules';
 import { sendTestReminder } from '../features/reminders/sync';
 import { loadProducts } from '../features/products/service';
+
+// Light shades that stay readable on the dark green header.
+const dots = { active: '#4FD1C5', endingSoon: '#F6A85B', expired: '#F2887F' };
 
 export default function Home() {
   const db = useSQLiteContext();
@@ -36,21 +39,36 @@ export default function Home() {
   return (
     <View style={{ flex: 1 }}>
       <FlatList data={shown} keyExtractor={(p) => String(p.id)} keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: space.l, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 120 }}
         ListHeaderComponent={
-          <View style={{ gap: space.m, marginBottom: space.l }}>
-            <View style={{ flexDirection: 'row', gap: space.s }}>
-              {(['active', 'endingSoon', 'expired'] as const).map((s) => (
-                <Pressable key={s} accessibilityRole="button" accessibilityState={{ selected: filter === s }}
-                  onPress={() => setFilter(filter === s ? null : s)}
-                  style={{ flex: 1, padding: space.m, borderRadius: radius.l, backgroundColor: c[`${s}Soft`],
-                    borderWidth: 2, borderColor: filter === s ? c[s] : 'transparent' }}>
-                  <Text style={{ color: c[s], fontSize: 28, fontWeight: '800' }}>{counts[s]}</Text>
-                  <Text style={{ color: c.text, fontSize: 13 }}>{statusLabel[s]}</Text>
-                </Pressable>
-              ))}
+          <View style={{ marginBottom: space.l }}>
+            <View style={{ backgroundColor: c.hero, padding: space.l, paddingBottom: 44, gap: space.l,
+              borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
+              <View>
+                <Text style={{ color: c.onHeroMuted, fontSize: 14 }}>Your warranties</Text>
+                <Text style={{ color: c.onHero, fontSize: 30, fontWeight: '800' }}>
+                  {items ? `${items.length} ${items.length === 1 ? 'product' : 'products'}` : '…'}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: space.s }}>
+                {(['active', 'endingSoon', 'expired'] as const).map((s) => (
+                  <Pressable key={s} accessibilityRole="button" accessibilityState={{ selected: filter === s }}
+                    onPress={() => setFilter(filter === s ? null : s)}
+                    style={{ flex: 1, padding: space.m, borderRadius: radius.l, backgroundColor: c.heroTile,
+                      borderWidth: 2, borderColor: filter === s ? c.gold : 'transparent' }}>
+                    <View style={{ width: 22, height: 4, borderRadius: radius.full, backgroundColor: dots[s] }} />
+                    <Text style={{ color: c.onHero, fontSize: 28, fontWeight: '800' }}>{counts[s]}</Text>
+                    <Text style={{ color: c.onHeroMuted, fontSize: 12 }}>{statusLabel[s]}</Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
-            <Field label="Search" placeholder="Name, brand or shop" value={search} onChangeText={setSearch} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: -26, marginHorizontal: space.l,
+              paddingHorizontal: space.l, minHeight: 52, borderRadius: radius.full, backgroundColor: c.card, elevation: 6 }}>
+              <Ionicons name="search" size={20} color={c.muted} />
+              <TextInput accessibilityLabel="Search" placeholder="Search name, brand or shop" placeholderTextColor={c.muted}
+                value={search} onChangeText={setSearch} style={{ flex: 1, color: c.text, fontSize: 16 }} />
+            </View>
           </View>
         }
         ListEmptyComponent={
@@ -70,9 +88,9 @@ export default function Home() {
       ) : null}
       <Pressable accessibilityRole="button" accessibilityLabel="Add product" onPress={() => router.push('/product')}
         style={{ position: 'absolute', right: space.l, bottom: space.xl, flexDirection: 'row', alignItems: 'center', gap: space.s,
-          minHeight: 56, paddingHorizontal: space.xl, borderRadius: radius.full, backgroundColor: c.main, elevation: 4 }}>
-        <Ionicons name="add" size={24} color={c.onMain} />
-        <Text style={{ color: c.onMain, fontWeight: '700', fontSize: 16 }}>Add product</Text>
+          minHeight: 56, paddingHorizontal: space.xl, borderRadius: radius.full, backgroundColor: c.gold, elevation: 6 }}>
+        <Ionicons name="add" size={24} color={c.onGold} />
+        <Text style={{ color: c.onGold, fontWeight: '700', fontSize: 16 }}>Add product</Text>
       </Pressable>
     </View>
   );

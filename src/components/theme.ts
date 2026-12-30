@@ -1,6 +1,9 @@
 import { useColorScheme } from 'react-native';
 
-const shared = { main: '#0F766E', onMain: '#FFFFFF' };
+const shared = {
+  main: '#0F766E', onMain: '#FFFFFF', hero: '#0B3B36', onHero: '#FFFFFF', onHeroMuted: '#A9CFC9',
+  heroTile: '#14524B', gold: '#E8B94E', onGold: '#2B1D00',
+};
 const light = {
   ...shared, bg: '#F4F7F6', card: '#FFFFFF', text: '#14201E', muted: '#5C6B68', border: '#D5DEDC',
   error: '#B3261E', active: '#0F766E', endingSoon: '#B45309', expired: '#B3261E',

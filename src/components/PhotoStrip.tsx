@@ -21,7 +21,7 @@ export function PhotoStrip({ photos, onRemove }: { photos: Photo[]; onRemove?: (
       {photos.map((p, i) => (
         <View key={p.uri} style={{ gap: 4 }}>
           <Thumb uri={p.uri} label={`Open photo ${i + 1}`} onPress={() => setOpen(p.uri)} />
-          {onRemove ? <Button title="Remove" onPress={() => onRemove(i)} /> : null}
+          {onRemove ? <Button variant="outline" title="Remove" onPress={() => onRemove(i)} /> : null}
         </View>
       ))}
       <Modal visible={open !== null} onRequestClose={() => setOpen(null)}>

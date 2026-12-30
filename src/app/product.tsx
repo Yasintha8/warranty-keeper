@@ -2,7 +2,9 @@ import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router'
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, Text } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { DateField } from '../components/DateField';
+import { Section } from '../components/Section';
 import { Button, Field, useColors } from '../components/ui';
 import { PhotoPicker } from '../components/PhotoPicker';
 import type { Photo } from '../features/products/photos';
@@ -74,18 +76,39 @@ export default function ProductScreen() {
   return (
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={80} style={{ flex: 1 }}>
       {title}
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 48 }}>
-        <Field label="Name" error={errors.name} {...bind('name')} />
-        <Field label="Brand" {...bind('brand')} />
-        <Field label="Shop" {...bind('shop')} />
-        <Field label="Price (optional)" keyboardType="decimal-pad" error={errors.price} {...bind('price')} />
-        <Field label="Purchase date" placeholder="YYYY-MM-DD" error={errors.purchaseDate} {...bind('purchaseDate')} />
-        <Field label="Warranty (months)" keyboardType="number-pad" error={errors.warrantyMonths} {...bind('warrantyMonths')} />
-        <Field label="Notes" multiline {...bind('notes')} />
-        <PhotoPicker photos={photos} onChange={(p) => { setPhotos(p); setDirty(true); }} />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 16 }}>
+        <Section title="PRODUCT">
+          <Field label="Name" error={errors.name} {...bind('name')} />
+          <Field label="Brand" {...bind('brand')} />
+          <Field label="Shop" {...bind('shop')} />
+          <Field label="Price (optional)" keyboardType="decimal-pad" error={errors.price} {...bind('price')} />
+        </Section>
+        <Section title="WARRANTY">
+          <DateField label="Purchase date" error={errors.purchaseDate} value={form.purchaseDate} onChange={bind('purchaseDate').onChangeText} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {['6', '12', '24', '36'].map((m) => {
+              const selected = form.warrantyMonths === m;
+              return (
+                <Pressable key={m} accessibilityRole="button" accessibilityLabel={`${m} months`} accessibilityState={{ selected }}
+                  onPress={() => bind('warrantyMonths').onChangeText(m)}
+                  style={{ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 999,
+                    borderWidth: 1.5, borderColor: c.main, backgroundColor: selected ? c.main : 'transparent' }}>
+                  <Text style={{ color: selected ? c.onMain : c.active, fontWeight: '700' }}>{m} mo</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Field label="Warranty (months)" keyboardType="number-pad" error={errors.warrantyMonths} {...bind('warrantyMonths')} />
+          <Field label="Notes" multiline {...bind('notes')} />
+        </Section>
+        <Section title="BILL PHOTOS">
+          <PhotoPicker photos={photos} onChange={(p) => { setPhotos(p); setDirty(true); }} />
+        </Section>
+      </ScrollView>
+      <View style={{ padding: 16, paddingBottom: 24, gap: 8, backgroundColor: c.card, elevation: 8 }}>
         {message ? <Text style={{ color: c.error }}>{message}</Text> : null}
         <Button title={state === 'saving' ? 'Saving…' : 'Save product'} onPress={save} disabled={state !== 'ready'} />
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
   );
 }

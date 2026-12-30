@@ -36,8 +36,8 @@ export function PhotoPicker({ photos, onChange }: { photos: Photo[]; onChange: (
     <View style={{ gap: 8 }}>
       <Text style={{ color: c.text }}>Photos ({photos.length} of {MAX_PHOTOS})</Text>
       <PhotoStrip photos={photos} onRemove={(i) => onChange(photos.filter((_, n) => n !== i))} />
-      <Button title="Take photo" disabled={full} onPress={() => add(true)} />
-      <Button title="Choose from gallery" disabled={full} onPress={() => add(false)} />
+      <Button variant="outline" title="Take photo" disabled={full} onPress={() => add(true)} />
+      <Button variant="outline" title="Choose from gallery" disabled={full} onPress={() => add(false)} />
       {message ? <Text accessibilityLiveRegion="polite" style={{ color: c.error }}>{message}</Text> : null}
     </View>
   );

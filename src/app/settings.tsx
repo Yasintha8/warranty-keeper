@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, Switch, Text, View } from 'react-native';
+import { Section } from '../components/Section';
 import { Button, useColors } from '../components/ui';
 import { deleteAll, exportData, pickImport, remindersOn, runImport, setRemindersOn } from '../features/settings/service';
 
@@ -44,21 +45,30 @@ export default function Settings() {
   ]);
 
   const text = { color: c.text };
+  const muted = { color: c.muted };
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 48 }}>
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 48 }}>
       <Stack.Screen options={{ title: 'Settings' }} />
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 }}>
-        <Text style={text}>Reminders</Text>
-        <Switch accessibilityLabel="Reminders" value={on ?? false} disabled={busy || on === null}
-          onValueChange={(v) => run(async () => { await setRemindersOn(db, v); setOn(v); })} />
-      </View>
-      <Button title="Export details" disabled={busy} onPress={() => run(() => exportData(db))} />
-      <Text style={text}>Photos are not included in the export.</Text>
-      <Button title="Import" disabled={busy} onPress={importFile} />
-      <Button title="Delete all data" disabled={busy} onPress={confirmDelete} />
+      <Section title="REMINDERS">
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 }}>
+          <Text style={text}>30 and 7 days before expiry</Text>
+          <Switch accessibilityLabel="Reminders" value={on ?? false} disabled={busy || on === null} trackColor={{ true: c.main }}
+            onValueChange={(v) => run(async () => { await setRemindersOn(db, v); setOn(v); })} />
+        </View>
+      </Section>
+      <Section title="BACKUP">
+        <Button title="Export details" disabled={busy} onPress={() => run(() => exportData(db))} />
+        <Button variant="outline" title="Import" disabled={busy} onPress={importFile} />
+        <Text style={muted}>Photos are not included in the export.</Text>
+      </Section>
       {message ? <Text accessibilityLiveRegion="polite" style={text}>{message}</Text> : null}
-      <Text style={text}>Privacy: your products and photos are kept in this app. The app sends them nowhere unless you export. Your phone’s own backup settings may copy app data.</Text>
-      <Text style={text}>Version {Constants.expoConfig?.version}</Text>
+      <Section title="DANGER ZONE">
+        <Button variant="danger" title="Delete all data" disabled={busy} onPress={confirmDelete} />
+      </Section>
+      <Section title="PRIVACY">
+        <Text style={muted}>Your products and photos are kept in this app. The app sends them nowhere unless you export. Your phone’s own backup settings may copy app data.</Text>
+      </Section>
+      <Text style={[muted, { textAlign: 'center' }]}>Version {Constants.expoConfig?.version}</Text>
     </ScrollView>
   );
 }

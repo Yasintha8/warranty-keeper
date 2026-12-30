@@ -9,6 +9,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-router/react-navigation', () => ({ usePreventRemove: jest.fn() }));
 jest.mock('../src/features/reminders/sync', () => ({ askAndRefresh: jest.fn(), refreshReminders: jest.fn(), sendTestReminder: jest.fn() }));
+jest.mock('@react-native-community/datetimepicker', () => () => null);
 jest.mock('expo-sqlite', () => ({ useSQLiteContext: () => ({}) }));
 jest.mock('../src/features/products/service', () => ({ saveProduct: jest.fn(), loadForm: jest.fn() }));
 

@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 import { PhotoStrip } from '../components/PhotoStrip';
 import type { Photo } from '../features/products/photos';
+import { Section } from '../components/Section';
 import { Button, statusLabel, useColors } from '../components/ui';
 import { homeList } from '../features/products/home';
 import { loadDetails, loadPhotos, removeProduct } from '../features/products/service';
@@ -65,25 +66,31 @@ export default function Details() {
     ['Brand', product.brand], ['Shop', product.shop],
     ['Price', product.price_cents === null ? '' : formatCents(product.price_cents)],
     ['Purchase date', product.purchase_date], ['Warranty (months)', String(product.warranty_months)],
-    ['Expiry date', product.expiry_date], ['Days left', item.daysLeft < 0 ? '' : String(item.daysLeft)],
+    ['Expiry date', product.expiry_date], 
     ['Notes', product.notes],
   ];
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 48 }}>
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 48 }}>
       {title}
-      <Text accessibilityRole="header" style={{ color: c.text, fontSize: 24, fontWeight: '700' }}>{product.name}</Text>
-      <Text style={{ color: c[item.status], fontWeight: '600' }}>{statusLabel[item.status]}</Text>
-      {rows.filter(([, value]) => value !== '').map(([label, value]) => (
-        <View key={label} accessible>
-          <Text style={{ color: c.text, opacity: 0.7 }}>{label}</Text>
-          <Text style={{ color: c.text, fontSize: 17 }}>{value}</Text>
-        </View>
-      ))}
-      <PhotoStrip photos={photos} />
+      <View style={{ backgroundColor: c.hero, borderRadius: 24, padding: 24, gap: 8 }}>
+        <Text accessibilityRole="header" style={{ color: c.onHero, fontSize: 26, fontWeight: '800' }}>{product.name}</Text>
+        <Text style={{ alignSelf: 'flex-start', color: c[item.status], backgroundColor: c[`${item.status}Soft`],
+          borderRadius: 999, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 4, fontWeight: '700' }}>{statusLabel[item.status]}</Text>
+        {item.daysLeft >= 0 ? <Text style={{ color: c.gold, fontSize: 18, fontWeight: '700' }}>Days left: {item.daysLeft}</Text> : null}
+      </View>
+      <Section title="DETAILS">
+        {rows.filter(([, value]) => value !== '').map(([label, value]) => (
+          <View key={label} accessible>
+            <Text style={{ color: c.muted, fontSize: 13 }}>{label}</Text>
+            <Text style={{ color: c.text, fontSize: 17 }}>{value}</Text>
+          </View>
+        ))}
+      </Section>
+      {photos.length ? <Section title="BILL PHOTOS"><PhotoStrip photos={photos} /></Section> : null}
       {error ? <Text style={{ color: c.error }}>{error}</Text> : null}
       <Button title="Edit" disabled={busy} onPress={() => router.push({ pathname: '/product', params: { id: String(id) } })} />
-      <Button title="Delete" disabled={busy} onPress={confirmDelete} />
+      <Button variant="danger" title="Delete" disabled={busy} onPress={confirmDelete} />
     </ScrollView>
   );
 }

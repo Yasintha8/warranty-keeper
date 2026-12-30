@@ -17,12 +17,17 @@ export function Field({ label, error, ...input }: TextInputProps & { label: stri
   );
 }
 
-export function Button({ title, onPress, disabled }: { title: string; onPress: () => void; disabled?: boolean }) {
+type ButtonProps = { title: string; onPress: () => void; disabled?: boolean; variant?: 'primary' | 'outline' | 'danger' };
+
+export function Button({ title, onPress, disabled, variant = 'primary' }: ButtonProps) {
   const c = useColors();
+  const color = variant === 'danger' ? c.error : c.active;
+  const filled = variant === 'primary';
   return (
     <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}
-      style={[styles.button, { backgroundColor: c.main, opacity: disabled ? 0.5 : 1 }]}>
-      <Text style={styles.buttonText}>{title}</Text>
+      style={({ pressed }) => [styles.button, { backgroundColor: filled ? c.main : 'transparent', borderWidth: 1.5,
+        borderColor: filled ? c.main : color, opacity: disabled ? 0.5 : pressed ? 0.7 : 1 }]}>
+      <Text style={[styles.buttonText, { color: filled ? c.onMain : color }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -31,5 +36,5 @@ const styles = StyleSheet.create({
   field: { gap: 4 },
   input: { borderWidth: 1, borderRadius: 12, padding: 12, minHeight: 48, fontSize: 16 },
   button: { minHeight: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', padding: 12 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  buttonText: { fontSize: 16, fontWeight: '600' },
 });

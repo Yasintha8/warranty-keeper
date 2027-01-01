@@ -21,12 +21,13 @@ export function PhotoStrip({ photos, onRemove }: { photos: Photo[]; onRemove?: (
       {photos.map((p, i) => (
         <View key={p.uri} style={{ gap: 4 }}>
           <Thumb uri={p.uri} label={`Open photo ${i + 1}`} onPress={() => setOpen(p.uri)} />
-          {onRemove ? <Button variant="outline" title="Remove" onPress={() => onRemove(i)} /> : null}
+          {onRemove ? <Button variant="outline" title="Remove" label={`Remove photo ${i + 1}`} onPress={() => onRemove(i)} /> : null}
         </View>
       ))}
       <Modal visible={open !== null} onRequestClose={() => setOpen(null)}>
         <View style={{ flex: 1, backgroundColor: '#000', padding: 16, paddingVertical: 48 }}>
-          {open ? <Image source={{ uri: open }} resizeMode="contain" style={{ flex: 1 }} /> : null}
+          {open ? <Image accessible accessibilityLabel={`Photo ${photos.findIndex((p) => p.uri === open) + 1} of ${photos.length}`}
+            source={{ uri: open }} resizeMode="contain" style={{ flex: 1 }} /> : null}
           <Button title="Close" onPress={() => setOpen(null)} />
         </View>
       </Modal>

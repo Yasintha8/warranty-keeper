@@ -5,8 +5,8 @@ import { formatCents } from '../../lib/money';
 import { validate } from '../products/rules';
 
 const VERSION = 1;
-const key = (p: { name: string; brand: string; purchase_date: string }) =>
-  JSON.stringify([p.name.toLowerCase(), p.brand.toLowerCase(), p.purchase_date]);
+const key = (p: Omit<ProductData, 'expiry_date'>) => JSON.stringify(
+  [p.name.toLowerCase(), p.brand.toLowerCase(), p.purchase_date, p.shop, p.price_cents, p.warranty_months, p.notes]);
 
 export async function exportJson(db: Db) {
   const products = (await listProducts(db)).map(({ name, brand, shop, price_cents, purchase_date, warranty_months, notes }) =>
@@ -38,10 +38,15 @@ function parse(text: string, today: Date): ProductData[] {
   });
 }
 
-/** Products in the file that are not saved yet. */
+/** Products in the file that are not saved yet. Identical products are counted, not merged. */
 export async function prepareImport(db: Db, text: string, today: Date) {
-  const seen = new Set((await listProducts(db)).map(key));
-  return parse(text, today).filter((p) => !seen.has(key(p)) && !!seen.add(key(p)));
+  const saved = new Map<string, number>();
+  for (const p of await listProducts(db)) saved.set(key(p), (saved.get(key(p)) ?? 0) + 1);
+  return parse(text, today).filter((p) => {
+    const left = saved.get(key(p)) ?? 0;
+    if (left) saved.set(key(p), left - 1);
+    return !left;
+  });
 }
 
 export async function importProducts(db: Db, products: ProductData[], now: Date) {

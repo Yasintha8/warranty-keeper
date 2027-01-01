@@ -30,12 +30,12 @@ async function memoryDb() {
 test('import, export, delete all, import again', async () => {
   const db = await memoryDb();
   await importProducts(db, await prepareImport(db, file([item, item]), today), today);
-  expect(await listProducts(db)).toHaveLength(1);
+  expect(await listProducts(db)).toHaveLength(2);
   const exported = await exportJson(db);
   expect(await prepareImport(db, exported, today)).toEqual([]);
   await deleteAll(db);
   await importProducts(db, await prepareImport(db, exported, today), today);
-  expect(await listProducts(db)).toMatchObject([{ name: 'TV', price_cents: 1050, expiry_date: '2028-01-01' }]);
+  expect(await listProducts(db)).toMatchObject(Array(2).fill({ name: 'TV', price_cents: 1050, expiry_date: '2028-01-01' }));
 });
 
 test.each(['{', '{}', file([item], 2), file([item, { ...item, warranty_months: 0 }])])('rejects %s', async (text) => {
@@ -47,4 +47,16 @@ test('a failure part way saves nothing', async () => {
   const good = (await prepareImport(db, file([item]), today))[0];
   await expect(importProducts(db, [good, { ...good, warranty_months: 999 }], today)).rejects.toThrow();
   expect(await listProducts(db)).toEqual([]);
+});
+
+test('export and import keeps products that share name, brand and date', async () => {
+  const from = await memoryDb();
+  const other = { ...item, shop: 'B', price_cents: 9900, warranty_months: 24 };
+  await importProducts(from, [item, other, item].map((p) => ({ ...p, expiry_date: '2028-01-01' })), today);
+  const exported = await exportJson(from);
+
+  const to = await memoryDb();
+  await importProducts(to, await prepareImport(to, exported, today), today);
+  expect(await listProducts(to)).toHaveLength(3);
+  expect(await prepareImport(to, exported, today)).toEqual([]);
 });

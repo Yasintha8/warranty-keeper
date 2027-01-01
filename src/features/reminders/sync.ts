@@ -16,7 +16,10 @@ export function refreshReminders(db: Db, now = () => new Date()) {
     const products = await listProducts(db);
     for (const r of planReminders(products, now())) {
       const p = products.find((x) => x.id === r.productId)!;
-      await schedule({ title: `${p.name} warranty`, body: `${r.daysBefore} days left. Expires ${p.expiry_date}.`, productId: p.id }, r.at);
+      // One failure must not stop the rest: the old reminders are already cancelled.
+      try {
+        await schedule({ title: `${p.name} warranty`, body: `${r.daysBefore} days left. Expires ${p.expiry_date}.`, productId: p.id }, r.at);
+      } catch (e) { console.warn('Reminder failed', e); }
     }
   }).catch((e) => console.warn('Reminders failed', e));
   return queue;

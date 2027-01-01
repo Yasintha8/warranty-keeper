@@ -39,3 +39,10 @@ test('notification errors never reach the save', async () => {
   jest.mocked(cancelAll).mockRejectedValue(new Error('y'));
   await expect(askAndRefresh(db)).resolves.toBeUndefined();
 });
+test('one failed reminder does not stop the others', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  jest.mocked(cancelAll).mockResolvedValue(undefined);
+  jest.mocked(schedule).mockRejectedValueOnce(new Error('z'));
+  await refreshReminders(db, now);
+  expect(schedule).toHaveBeenCalledTimes(2);
+});

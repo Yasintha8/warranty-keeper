@@ -1,56 +1,50 @@
-# Welcome to your Expo app 👋
+# Warranty Keeper
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile app for Android and iPhone that keeps bills and warranties. Add a product, photograph the bill, and get a reminder before the warranty ends. It works offline, and your data stays in the app unless you export it (your phone's own backup may copy app data).
 
-## Get started
+## Features
 
-1. Install dependencies
+- Products with price, purchase date, warranty length, notes and up to 5 bill photos
+- Active, Ending Soon and Expired status, with search and filters
+- Reminders at 9:00 AM, 30 and 7 days before the expiry date
+- Export and import of product details as JSON (photos are not included)
+- Delete all data
 
-   ```bash
-   npm install
-   ```
+## Run it
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+You need Node.js LTS.
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+To build and run on a device or emulator, use `npm run android` or `npm run ios` (iOS needs a Mac).
 
-### Other setup steps
+Before committing, run the type check, lint and tests:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm run check
+```
 
-## Learn more
+## Folders
 
-To learn more about developing your project with Expo, look at the following resources:
+| Folder | Contents |
+|---|---|
+| `src/app` | Screens and navigation |
+| `src/components` | Shared UI |
+| `src/features` | Product, reminder and backup logic |
+| `src/db` | Database, migrations and queries |
+| `src/lib` | Dates, money, errors, and wrappers for files and notifications |
+| `__tests__` | Tests |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Screens call `features`, and `features` calls `db`. Screens never use SQL.
 
-## Join the community
+## Main decisions
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Dates** are stored as `YYYY-MM-DD`. A warranty is valid until the end of its expiry date.
+- **Prices** are stored as whole cents.
+- **Photos** are copied into the app's document folder. Only the file name is saved, because the full path can change after an update.
+- **Reminders** are local. Only the next 60 are scheduled (iPhone keeps at most 64), and they are refreshed when the app opens.
+- **Import** checks the whole file first, then adds everything in one transaction. A product is skipped only if all its exported details match a saved one (name and brand ignore capital letters).
+- **Database changes** use numbered migrations. Never edit an old migration; add a new one.

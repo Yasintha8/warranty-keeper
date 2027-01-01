@@ -1,10 +1,15 @@
-import { addMonths, differenceInCalendarDays, format, isValid, parse, set, subDays } from 'date-fns';
+import { addMonths, differenceInCalendarDays, format, set, subDays } from 'date-fns';
 
 export const toISO = (d: Date) => format(d, 'yyyy-MM-dd');
 
 export function parseISODate(s: string): Date | null {
-  const d = parse(s, 'yyyy-MM-dd', new Date(2000, 0, 1));
-  return isValid(d) && toISO(d) === s ? d : null;
+  // Read by hand: date-fns parse and format are too slow for every product on every keystroke.
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
+  const d = new Date(2000, 0, 1);
+  d.setFullYear(year, month, day); // unlike new Date(), keeps years below 100
+  return year > 0 && d.getMonth() === month && d.getDate() === day ? d : null;
 }
 
 function mustParse(s: string): Date {

@@ -2,10 +2,12 @@ import { allPhotoNames, clearTables, getSetting, setSetting } from '../../db/set
 import type { Db } from '../../db/types';
 import { pickText, shareJson } from '../../lib/backupFiles';
 import { removeFiles } from '../../lib/photoFiles';
-import { askAndRefresh, refreshReminders } from '../reminders/sync';
+import { askAndRefresh, notificationsAllowed, refreshReminders } from '../reminders/sync';
 import { exportJson, importProducts, prepareImport } from './backup';
 
 export const remindersOn = async (db: Db) => (await getSetting(db, 'reminders')) !== 'off';
+/** True when reminders are switched on but the phone will not show them. */
+export const remindersBlocked = async (db: Db) => (await remindersOn(db)) && !(await notificationsAllowed());
 
 export async function setRemindersOn(db: Db, on: boolean) {
   await setSetting(db, 'reminders', on ? 'on' : 'off');

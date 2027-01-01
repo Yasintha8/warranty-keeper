@@ -2,10 +2,10 @@ import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, AppState, ScrollView, Switch, Text, View } from 'react-native';
 import { Section } from '../components/Section';
 import { Button, useColors } from '../components/ui';
-import { deleteAll, exportData, pickImport, remindersOn, runImport, setRemindersOn } from '../features/settings/service';
+import { deleteAll, exportData, pickImport, remindersBlocked, remindersOn, runImport, setRemindersOn } from '../features/settings/service';
 
 export default function Settings() {
   const db = useSQLiteContext();
@@ -14,10 +14,19 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const running = useRef(false);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     remindersOn(db).then(setOn, () => setMessage('Could not load settings.'));
   }, [db]);
+
+  // Check again after the switch changes, and on return from phone settings.
+  useEffect(() => {
+    const check = () => { remindersBlocked(db).then(setBlocked, console.warn); };
+    check();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') check(); });
+    return () => sub.remove();
+  }, [db, on]);
 
   async function run(task: () => Promise<unknown>) {
     if (running.current) return;
@@ -55,6 +64,11 @@ export default function Settings() {
           <Switch accessibilityLabel="Reminders" value={on ?? false} disabled={busy || on === null} trackColor={{ true: c.main }}
             onValueChange={(v) => run(async () => { await setRemindersOn(db, v); setOn(v); })} />
         </View>
+        {blocked ? (
+          <Text accessibilityLiveRegion="polite" style={{ color: c.error }}>
+            Notifications are not allowed, so reminders will not arrive. Allow them in phone settings, or turn this switch off and on.
+          </Text>
+        ) : null}
       </Section>
       <Section title="BACKUP">
         <Button title="Export details" disabled={busy} onPress={() => run(() => exportData(db))} />

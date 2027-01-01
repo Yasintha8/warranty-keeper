@@ -6,6 +6,8 @@ import { planReminders } from './plan';
 
 let queue = Promise.resolve();
 
+export const notificationsAllowed = () => hasPermission();
+
 /** Cancels every reminder and schedules the next ones again. Runs one at a time and never throws. */
 export function refreshReminders(db: Db, now = () => new Date()) {
   queue = queue.then(async () => {

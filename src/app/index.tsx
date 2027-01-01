@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { ProductCard } from '../components/ProductCard';
 import { radius, space } from '../components/theme';
 import { statusLabel, useColors } from '../components/ui';
@@ -28,6 +28,12 @@ export default function Home() {
       (p) => { setItems(p); setToday(new Date()); setFailed(false); },
       () => setFailed(true));
   }, [db]));
+
+  // Resuming the app doesn't change focus, so the date is refreshed here too.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') setToday(new Date()); });
+    return () => sub.remove();
+  }, []);
 
   const counts = countByStatus(items ?? [], today);
   const shown = homeList(items ?? [], today, search, filter);

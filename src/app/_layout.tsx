@@ -11,7 +11,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
   const c = useColors();
   console.error(error);
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12 }}>
+    <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: c.bg }}>
       <Text style={{ color: c.text, fontSize: 18 }}>Something went wrong. Your saved data is not deleted.</Text>
       <Button title="Try again" onPress={retry} />
     </View>

@@ -6,6 +6,7 @@ import { AppState, FlatList, Pressable, Text, TextInput, View } from 'react-nati
 import { ProductCard } from '../components/ProductCard';
 import { radius, space } from '../components/theme';
 import { statusLabel, useColors } from '../components/ui';
+import { useBottomSpace } from '../components/useBottomSpace';
 import { countByStatus, homeList } from '../features/products/home';
 import type { Status } from '../features/products/rules';
 import { sendTestReminder } from '../features/reminders/sync';
@@ -17,6 +18,7 @@ const dots = { active: '#4FD1C5', endingSoon: '#F6A85B', expired: '#F2887F' };
 export default function Home() {
   const db = useSQLiteContext();
   const c = useColors();
+  const bottom = useBottomSpace();
   const [items, setItems] = useState<Awaited<ReturnType<typeof loadProducts>> | null>(null);
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState('');
@@ -45,7 +47,7 @@ export default function Home() {
   return (
     <View style={{ flex: 1 }}>
       <FlatList data={shown} keyExtractor={(p) => String(p.id)} keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: bottom + 96 }}
         ListHeaderComponent={
           <View style={{ marginBottom: space.l }}>
             <View style={{ backgroundColor: c.hero, padding: space.l, paddingBottom: 44, gap: space.l,
@@ -88,12 +90,12 @@ export default function Home() {
         )} />
       {__DEV__ ? (
         <Pressable accessibilityRole="button" onPress={() => sendTestReminder(db).catch(console.warn)}
-          style={{ position: 'absolute', left: space.l, bottom: space.xl, minHeight: 48, justifyContent: 'center' }}>
+          style={{ position: 'absolute', left: space.l, bottom, minHeight: 48, justifyContent: 'center' }}>
           <Text style={{ color: c.muted }}>Test reminder (10s)</Text>
         </Pressable>
       ) : null}
       <Pressable accessibilityRole="button" accessibilityLabel="Add product" onPress={() => router.push('/product')}
-        style={{ position: 'absolute', right: space.l, bottom: space.xl, flexDirection: 'row', alignItems: 'center', gap: space.s,
+        style={{ position: 'absolute', right: space.l, bottom, flexDirection: 'row', alignItems: 'center', gap: space.s,
           minHeight: 56, paddingHorizontal: space.xl, borderRadius: radius.full, backgroundColor: c.gold, elevation: 6 }}>
         <Ionicons name="add" size={24} color={c.onGold} />
         <Text style={{ color: c.onGold, fontWeight: '700', fontSize: 16 }}>Add product</Text>

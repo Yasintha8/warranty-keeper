@@ -14,24 +14,32 @@ export async function storePhoto(uri: string): Promise<string> {
   folder().create({ intermediates: true, idempotent: true });
   const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   await new File(small.uri).copy(file(name));
+  removeCached([small.uri]);
   return name;
+}
+
+/** Removes temporary copies. Files outside the app's cache, like gallery originals, are never touched. */
+export function removeCached(uris: string[]) {
+  for (const uri of uris) {
+    try {
+      const temp = new File(uri);
+      if (uri.startsWith(Paths.cache.uri) && temp.exists) temp.delete();
+    } catch (e) { console.warn(e); }
+  }
+}
+
+/** Removes everything in the cache: exports, imports and photo copies. */
+export function clearCache() {
+  try {
+    for (const item of Paths.cache.list()) {
+      try { item.delete(); } catch (e) { console.warn(e); }
+    }
+  } catch (e) { console.warn(e); }
 }
 
 /** A file that can't be removed must not break saving or deleting. */
 export function removeFiles(names: string[]) {
   for (const name of names) {
     try { if (file(name).exists) file(name).delete(); } catch (e) { console.warn(e); }
-  }
-}
-
-/** Removes temporary cached image files after they have been copied. */
-export function removeCached(uris: string[]) {
-  for (const uri of uris) {
-    try {
-      const cachedFile = new File(uri);
-      if (cachedFile.exists) cachedFile.delete();
-    } catch (e) {
-      console.warn('Could not remove cached photo:', e);
-    }
   }
 }

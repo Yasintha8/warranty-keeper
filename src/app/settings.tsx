@@ -60,7 +60,7 @@ export default function Settings() {
       <Stack.Screen options={{ title: 'Settings' }} />
       <Section title="REMINDERS">
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 }}>
-          <Text style={text}>30 and 7 days before expiry</Text>
+          <Text style={[text, { flex: 1, marginRight: 12 }]}>30 and 7 days before expiry</Text>
           <Switch accessibilityLabel="Reminders" value={on ?? false} disabled={busy || on === null} trackColor={{ true: c.main }}
             onValueChange={(v) => run(async () => { await setRemindersOn(db, v); setOn(v); })} />
         </View>

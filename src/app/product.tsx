@@ -7,6 +7,7 @@ import { DateField } from '../components/DateField';
 import { Section } from '../components/Section';
 import { Button, Field, useColors } from '../components/ui';
 import { PhotoPicker } from '../components/PhotoPicker';
+import { useBottomSpace } from '../components/useBottomSpace';
 import type { Photo } from '../features/products/photos';
 import type { ProductForm } from '../features/products/rules';
 import { loadForm, loadPhotos, saveProduct } from '../features/products/service';
@@ -19,6 +20,7 @@ export default function ProductScreen() {
   const db = useSQLiteContext();
   const navigation = useNavigation();
   const c = useColors();
+  const bottom = useBottomSpace();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = params.id ? Number(params.id) : undefined;
   const [form, setForm] = useState(empty);
@@ -105,7 +107,7 @@ export default function ProductScreen() {
           <PhotoPicker photos={photos} onChange={(p) => { setPhotos(p); setDirty(true); }} />
         </Section>
       </ScrollView>
-      <View style={{ padding: 16, paddingBottom: 24, gap: 8, backgroundColor: c.card, elevation: 8 }}>
+      <View style={{ padding: 16, paddingBottom: bottom, gap: 8, backgroundColor: c.card, elevation: 8 }}>
         {message ? <Text style={{ color: c.error }}>{message}</Text> : null}
         <Button title={state === 'saving' ? 'Saving…' : 'Save product'} onPress={save} disabled={state !== 'ready'} />
       </View>

@@ -4,7 +4,7 @@ import { deleteProduct, listProducts } from '../src/db/products';
 import type { Db } from '../src/db/types';
 import { saveProduct } from '../src/features/products/service';
 
-jest.mock('../src/lib/photoFiles', () => ({ removeFiles: jest.fn() }));
+jest.mock('../src/lib/photoFiles', () => ({ removeFiles: jest.fn(), removeCached: jest.fn(), clearCache: jest.fn() }));
 
 const { DatabaseSync } = require('node:sqlite');
 

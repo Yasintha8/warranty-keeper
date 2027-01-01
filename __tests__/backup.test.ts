@@ -4,7 +4,7 @@ import { deleteAll } from '../src/features/settings/service';
 
 const { DatabaseSync } = require('node:sqlite');
 jest.mock('../src/lib/backupFiles', () => ({}));
-jest.mock('../src/lib/photoFiles', () => ({ removeFiles: jest.fn() }));
+jest.mock('../src/lib/photoFiles', () => ({ removeFiles: jest.fn(), removeCached: jest.fn(), clearCache: jest.fn() }));
 jest.mock('../src/features/reminders/sync', () => ({ refreshReminders: jest.fn() }));
 
 const today = new Date(2027, 0, 10);

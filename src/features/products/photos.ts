@@ -1,6 +1,6 @@
 import { deletePhoto, insertPhoto, listPhotoNames } from '../../db/photos';
 import type { Db } from '../../db/types';
-import { photoUri, removeFiles, storePhoto } from '../../lib/photoFiles';
+import { photoUri, removeCached, removeFiles, storePhoto } from '../../lib/photoFiles';
 
 export const MAX_PHOTOS = 5;
 /** `name` is set only for photos that are already saved. */
@@ -28,5 +28,6 @@ export async function writeWithPhotos(db: Db, photos: Photo[], now: string, writ
     throw e;
   }
   removeFiles(removed);
+  removeCached(photos.filter((p) => !p.name).map((p) => p.uri));
   return id;
 }

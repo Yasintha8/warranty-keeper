@@ -1,7 +1,7 @@
 import { allPhotoNames, clearTables, getSetting, setSetting } from '../../db/settings';
 import type { Db } from '../../db/types';
 import { pickText, shareJson } from '../../lib/backupFiles';
-import { removeFiles } from '../../lib/photoFiles';
+import { clearCache, removeFiles } from '../../lib/photoFiles';
 import { askAndRefresh, notificationsAllowed, refreshReminders } from '../reminders/sync';
 import { exportJson, importProducts, prepareImport } from './backup';
 
@@ -30,5 +30,6 @@ export async function deleteAll(db: Db) {
   const names = await allPhotoNames(db);
   await clearTables(db);
   removeFiles(names);
+  clearCache();
   await refreshReminders(db);
 }

@@ -2,7 +2,7 @@ import { writeWithPhotos } from '../src/features/products/photos';
 import { listPhotoNames } from '../src/db/photos';
 import { removeFiles, storePhoto } from '../src/lib/photoFiles';
 
-jest.mock('../src/lib/photoFiles', () => ({ storePhoto: jest.fn(async () => 'new.jpg'), removeFiles: jest.fn(), photoUri: jest.fn() }));
+jest.mock('../src/lib/photoFiles', () => ({ storePhoto: jest.fn(async () => 'new.jpg'), removeFiles: jest.fn(), removeCached: jest.fn(), photoUri: jest.fn() }));
 jest.mock('../src/db/photos', () => ({ listPhotoNames: jest.fn(async () => ['old.jpg']), insertPhoto: jest.fn(), deletePhoto: jest.fn() }));
 const db = { withTransactionAsync: (task: () => Promise<void>) => task() } as any;
 

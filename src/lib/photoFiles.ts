@@ -23,3 +23,15 @@ export function removeFiles(names: string[]) {
     try { if (file(name).exists) file(name).delete(); } catch (e) { console.warn(e); }
   }
 }
+
+/** Removes temporary cached image files after they have been copied. */
+export function removeCached(uris: string[]) {
+  for (const uri of uris) {
+    try {
+      const cachedFile = new File(uri);
+      if (cachedFile.exists) cachedFile.delete();
+    } catch (e) {
+      console.warn('Could not remove cached photo:', e);
+    }
+  }
+}

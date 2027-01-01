@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "warranty-keeper",
+    "name": "Warranty Keeper",
     "slug": "warranty-keeper",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,8 @@
     "scheme": "warrantykeeper",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.yasinthachamikara.warrantykeeper"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.warrantykeeper"
+      "package": "com.yasinthachamikara.warrantykeeper"
     },
     "web": {
       "output": "server",

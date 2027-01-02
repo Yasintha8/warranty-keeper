@@ -34,3 +34,6 @@ test('validation', () => {
   expect(Object.keys(bad)).toHaveLength(4);
   expect(validate({ ...base, purchaseDate: '2027-02-30' }, today).purchaseDate).toBeDefined();
 });
+
+test.each(['0x10', '1e1', '12.0', '+12', ''])('months %j is rejected', (warrantyMonths) =>
+  expect(validate({ name: 'TV', brand: '', shop: '', price: '', purchaseDate: '2027-01-01', warrantyMonths, notes: '' }, new Date(2027, 0, 2)).warrantyMonths).toBeDefined());

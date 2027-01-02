@@ -20,7 +20,9 @@ export function validate(form: ProductForm, today: Date): FieldErrors {
   if (form.price.trim() && toCents(form.price) === null) errors.price = 'Enter a price like 1250.50';
   if (!parseISODate(form.purchaseDate)) errors.purchaseDate = 'Enter a date as YYYY-MM-DD';
   else if (form.purchaseDate > toISO(today)) errors.purchaseDate = 'Purchase date cannot be in the future';
-  const months = Number(form.warrantyMonths);
-  if (!Number.isInteger(months) || months < 1 || months > 120) errors.warrantyMonths = 'Enter 1 to 120 months';
+  const text = form.warrantyMonths.trim();
+  const months = Number(text);
+  // Digits only: Number() alone also accepts "0x10", "1e1" and "12.0".
+  if (!/^\d+$/.test(text) || months < 1 || months > 120) errors.warrantyMonths = 'Enter 1 to 120 months';
   return errors;
 }

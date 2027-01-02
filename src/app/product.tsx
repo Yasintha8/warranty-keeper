@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
@@ -18,7 +18,6 @@ const empty: ProductForm = { name: '', brand: '', shop: '', price: '', purchaseD
 
 export default function ProductScreen() {
   const db = useSQLiteContext();
-  const navigation = useNavigation();
   const c = useColors();
   const bottom = useBottomSpace();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -38,10 +37,11 @@ export default function ProductScreen() {
       () => setState('missing'));
   }, [db, id]);
 
-  usePreventRemove(dirty && state !== 'saved', ({ data }) => {
+  usePreventRemove(dirty && state !== 'saved', ({ repeat }) => {
     Alert.alert('Discard changes?', 'Your changes are not saved.', [
       { text: 'Keep editing', style: 'cancel' },
-      { text: 'Discard', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
+      // The guard must be turned off first, or it blocks the same action again.
+      { text: 'Discard', style: 'destructive', onPress: () => { setDirty(false); repeat(); } },
     ]);
   });
 

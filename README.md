@@ -1,6 +1,6 @@
 # Warranty Keeper
 
-A mobile app for Android and iPhone that keeps bills and warranties. Add a product, photograph the bill, and get a reminder before the warranty ends. It works offline, and your data stays in the app unless you export it (your phone's own backup may copy app data).
+A mobile app for Android and iPhone that keeps bills and warranties. Add a product, photograph the bill, and get a reminder before the warranty ends. It works offline, and your data stays in the app unless you export it. Android backup is turned off; on iPhone, iCloud backup may still copy app data.
 
 ## Features
 

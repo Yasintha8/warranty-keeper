@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, AppState, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, AppState, Platform, ScrollView, Switch, Text, View } from 'react-native';
 import { Section } from '../components/Section';
 import { Button, useColors } from '../components/ui';
 import { deleteAll, exportData, pickImport, remindersBlocked, remindersOn, runImport, setRemindersOn } from '../features/settings/service';
@@ -80,7 +80,9 @@ export default function Settings() {
         <Button variant="danger" title="Delete all data" disabled={busy} onPress={confirmDelete} />
       </Section>
       <Section title="PRIVACY">
-        <Text style={muted}>Your products and photos are kept in this app. The app sends them nowhere unless you export. Your phone’s own backup settings may copy app data.</Text>
+        <Text style={muted}>Your products and photos are kept in this app. The app sends them nowhere unless you export. {Platform.OS === 'ios'
+          ? 'Your iPhone’s iCloud backup may copy app data.'
+          : 'They are not in your phone’s cloud backup, so export your details to keep a copy. Photos are not exported.'}</Text>
       </Section>
       <Text style={[muted, { textAlign: 'center' }]}>Version {Constants.expoConfig?.version}</Text>
     </ScrollView>

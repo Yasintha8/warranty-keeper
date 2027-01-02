@@ -11,6 +11,7 @@
       "bundleIdentifier": "com.yasinthachamikara.warrantykeeper"
     },
     "android": {
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#004A38",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

@@ -10,8 +10,8 @@ export function Field({ label, error, ...input }: TextInputProps & { label: stri
   return (
     <View style={styles.field}>
       <Text style={{ color: c.text }}>{label}</Text>
-      <TextInput accessibilityLabel={label} placeholderTextColor={c.border}
-        style={[styles.input, { color: c.text, backgroundColor: c.card, borderColor: error ? c.error : c.border }]} {...input} />
+      <TextInput accessibilityLabel={label} placeholderTextColor={c.muted}
+        style={[styles.input, { color: c.text, backgroundColor: c.card, borderColor: error ? c.error : c.inputBorder }]} {...input} />
       {error ? <Text accessibilityLiveRegion="polite" style={{ color: c.error }}>{error}</Text> : null}
     </View>
   );

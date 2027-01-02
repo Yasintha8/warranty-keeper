@@ -13,7 +13,7 @@ export function DateField({ label, value, error, onChange }: { label: string; va
       <Text style={{ color: c.text }}>{label}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${value || 'not set'}`} onPress={() => setOpen(true)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 48, paddingHorizontal: space.m,
-          borderWidth: 1, borderRadius: radius.m, borderColor: error ? c.error : c.border }}>
+          borderWidth: 1, borderRadius: radius.m, borderColor: error ? c.error : c.inputBorder }}>
         <Ionicons name="calendar-outline" size={20} color={c.active} />
         <Text style={{ color: value ? c.text : c.muted, fontSize: 16 }}>{value || 'Choose a date'}</Text>
       </Pressable>
